@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "routes": [
+    { "handle": "filesystem" },
+    { "src": "/api/(.*)", "dest": "/api/$1" },
+    { "src": "/(.*)", "dest": "/index.html" }
+  ],
+  "functions": {
+    "api/**/*.js": {
+      "memory": 1024,
+      "maxDuration": 10
+    }
+  },
+  "env": {
+    "STRIPE_SECRET_KEY": "@stripe_secret_key",
+    "STRIPE_PUBLISHABLE_KEY": "@stripe_publishable_key",
+    "STRIPE_WEBHOOK_SECRET": "@stripe_webhook_secret",
+    "SITE_URL": "@site_url"
+  },
+  "build": {
+    "env": {
+      "VITE_STRIPE_PUBLISHABLE_KEY": "@stripe_publishable_key",
+      "VITE_SITE_URL": "@site_url"
+    }
+  }
+}

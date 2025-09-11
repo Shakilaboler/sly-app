@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SLY OG Image Generator</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            margin-bottom: 20px;
+        }
+        .canvas-container {
+            border: 1px solid #ccc;
+            margin-bottom: 20px;
+            background-color: white;
+        }
+        canvas {
+            display: block;
+        }
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        button {
+            padding: 10px 15px;
+            background-color: #4A1C78;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #3a1660;
+        }
+        .description {
+            max-width: 600px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>SLY Open Graph Image Generator</h1>
+    <p class="description">
+        This tool creates an Open Graph image for SLY with the logo and branding.
+        The resulting image can be used for social media sharing.
+    </p>
+    
+    <div class="canvas-container">
+        <canvas id="ogCanvas" width="1200" height="630"></canvas>
+    </div>
+    
+    <div class="controls">
+        <button id="generateBtn">Generate OG Image</button>
+        <button id="downloadBtn">Download as og-image.jpg</button>
+    </div>
+    
+    <script>
+        // Wait for the page to load
+        document.addEventListener('DOMContentLoaded', function() {
+            const canvas = document.getElementById('ogCanvas');
+            const ctx = canvas.getContext('2d');
+            const generateBtn = document.getElementById('generateBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            
+            // SVG logo data (inline for simplicity)
+            const logoSvgData = `
+            <svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="200" height="200" rx="20" fill="#4A1C78" />
+              <path d="M54 143V57H82C90.8333 57 97.6667 59.1667 102.5 63.5C107.333 67.8333 109.75 73.6667 109.75 81C109.75 88.3333 107.333 94.1667 102.5 98.5C97.6667 102.833 90.8333 105 82 105H67V143H54ZM67 94H82C87 94 90.75 92.75 93.25 90.25C95.75 87.75 97 84.6667 97 81C97 77.3333 95.75 74.25 93.25 71.75C90.75 69.25 87 68 82 68H67V94Z" fill="white"/>
+              <path d="M119 143V57H132V131H166V143H119Z" fill="white"/>
+              <path d="M146 122.5C146 118.3 149.4 115 153.5 115C157.6 115 161 118.3 161 122.5C161 126.7 157.6 130 153.5 130C149.4 130 146 126.7 146 122.5Z" fill="#FFD600"/>
+            </svg>`;
+            
+            // Convert SVG to an image
+            function svgToImage(svgString, callback) {
+                const img = new Image();
+                const svgBlob = new Blob([svgString], {type: 'image/svg+xml'});
+                const url = URL.createObjectURL(svgBlob);
+                img.onload = function() {
+                    callback(img);
+                    URL.revokeObjectURL(url);
+                };
+                img.src = url;
+            }
+            
+            // Generate the OG image
+            function generateOgImage() {
+                // Fill background
+                ctx.fillStyle = '#4A1C78';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Add a subtle pattern/gradient for visual interest
+                const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+                gradient.addColorStop(0, 'rgba(100, 50, 150, 0.4)');
+                gradient.addColorStop(1, 'rgba(50, 20, 80, 0.4)');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Convert SVG logo to image and draw it
+                svgToImage(logoSvgData, function(logoImg) {
+                    // Draw logo on the left side
+                    const logoWidth = 240;
+                    const logoHeight = 240;
+                    const logoX = 100;
+                    const logoY = (canvas.height - logoHeight) / 2;
+                    ctx.drawImage(logoImg, logoX, logoY, logoWidth, logoHeight);
+                    
+                    // Add text on the right side
+                    ctx.textAlign = 'left';
+                    
+                    // Main title - "SLY"
+                    ctx.font = 'bold 120px Arial, sans-serif';
+                    ctx.fillStyle = 'white';
+                    ctx.fillText('SLY', 400, 290);
+                    
+                    // Tagline - "Sound Like Yourself"
+                    ctx.font = 'normal 60px Arial, sans-serif';
+                    ctx.fillStyle = '#FFD600';
+                    ctx.fillText('Sound Like Yourself', 400, 380);
+                    
+                    // Additional descriptive text
+                    ctx.font = 'normal 36px Arial, sans-serif';
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                    ctx.fillText('AI Voice Generator That Sounds Like You', 400, 450);
+                });
+            }
+            
+            // Download the canvas as a JPEG image
+            function downloadOgImage() {
+                const link = document.createElement('a');
+                link.download = 'og-image.jpg';
+                link.href = canvas.toDataURL('image/jpeg', 0.9);
+                link.click();
+            }
+            
+            // Set up event listeners
+            generateBtn.addEventListener('click', generateOgImage);
+            downloadBtn.addEventListener('click', downloadOgImage);
+            
+            // Generate the image initially
+            generateOgImage();
+        });
+    </script>
+</body>
+</html>
