@@ -1,0 +1,10 @@
+{
+  "name": "SLY: Sound Like Yourself",
+  "short_name": "SLY",
+  "description": "Writing that sounds like you.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf5f0",
+  "theme_color": "#4a1c78",
+  "icons": [{ "src": "/assets/images/sly-logo.png", "sizes": "140x185", "type": "image/png" }]
+}
