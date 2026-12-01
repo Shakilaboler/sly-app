@@ -1,45 +1,33 @@
-import js from '@eslint/js'
-import globals from 'globals'
-import react from 'eslint-plugin-react'
-import reactHooks from 'eslint-plugin-react-hooks'
-import reactRefresh from 'eslint-plugin-react-refresh'
+import js from '@eslint/js';
+import jsxA11y from 'eslint-plugin-jsx-a11y';
+import reactHooks from 'eslint-plugin-react-hooks';
+import reactRefresh from 'eslint-plugin-react-refresh';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import globals from 'globals';
+import tseslint from 'typescript-eslint';
 
-export default [
-  { ignores: ['dist'] },
+export default defineConfig(
+  globalIgnores(['dist', 'coverage', 'node_modules']),
   {
-    files: ['**/*.{js,jsx}'],
-    languageOptions: {
-      ecmaVersion: 2020,
-      globals: globals.browser,
-      parserOptions: {
-        ecmaVersion: 'latest',
-        ecmaFeatures: { jsx: true },
-        sourceType: 'module',
-      },
-    },
-    settings: { react: { version: '18.3' } },
-    plugins: {
-      react,
-      'react-hooks': reactHooks,
-      'react-refresh': reactRefresh,
-    },
-    rules: {
-      // Only the most critical JavaScript errors
-      'no-undef': 'error',        // Catches undefined variables
-      
-      // Only the most critical React errors
-      'react/jsx-no-undef': 'error',            // Catches undefined variables
-      'react/jsx-no-duplicate-props': 'error',  // Duplicate props will cause unexpected behavior
-      'react/no-direct-mutation-state': 'error', // Direct state mutations break React's state management
-      
-      // Critical Hook rules - these prevent subtle bugs
-      'react-hooks/rules-of-hooks': 'error',    // Hooks must be called in the same order every render
-      
-      // Fast Refresh - only if you're using React Fast Refresh
-      'react-refresh/only-export-components': [
-        'warn',
-        { allowConstantExport: true },
-      ],
-    },
+    files: ['**/*.{ts,tsx}'],
+    extends: [js.configs.recommended, tseslint.configs.strict, tseslint.configs.stylistic],
   },
-]
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    extends: [
+      reactHooks.configs.flat['recommended-latest'],
+      reactRefresh.configs.vite,
+      jsxA11y.flatConfigs.strict,
+    ],
+    languageOptions: { globals: globals.browser },
+  },
+  {
+    files: ['api/**/*.ts', 'tests/**/*.ts', 'vite.config.ts'],
+    languageOptions: { globals: globals.node },
+  },
+  {
+    // Tests assert on values they just created, so non-null assertions are fine there.
+    files: ['**/*.test.{ts,tsx}'],
+    rules: { '@typescript-eslint/no-non-null-assertion': 'off' },
+  },
+);

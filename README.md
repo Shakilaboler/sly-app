@@ -1,107 +1,168 @@
-# SLY (Sound Like Yourself) - SaaS Landing Page
+# SLY: Sound Like Yourself
 
-SLY is an AI writing assistant that writes like you. This repository contains the full production-ready SaaS website for SLY, including landing page, pricing, Stripe payment integration, and user onboarding.
+Marketing site and pricing page for SLY, a writing product that learns your tone from your own
+writing. Visitors can read about the product, try a free voice snapshot, join the early access list
+and subscribe through Stripe Checkout.
 
-## 🚀 Features
+Built with React, TypeScript, Vite and Tailwind CSS, with serverless API functions for Vercel.
 
-- Responsive landing page with optimized SEO
-- Stripe payment integration for subscription plans
-- User onboarding flow with writing sample analysis
-- Serverless API functions for backend operations
-- Optimized for deployment on Netlify or Vercel
+Author: Shakila Boler
 
-## 🛠️ Tech Stack
+![SLY landing page hero with the headline Writing that sounds like you](docs/screenshots/hero.png)
 
-- React with Vite
-- Tailwind CSS
-- React Router DOM
-- Stripe for payments
-- Serverless functions
+## Features
 
-## 🔧 Environment Setup
+- Responsive landing page: hero, features, how it works, use cases, pricing, FAQ.
+- Pricing with monthly and yearly billing. Paid plans open Stripe Checkout.
+- Early access form with a voice snapshot. It measures sentence length, tone and go-to words of a
+  writing sample right in the browser. The sample is never uploaded.
+- Clear messages when checkout returns, when it is cancelled and when something goes wrong.
 
-Create a `.env` file in the root directory based on `.env.example`:
+## Version 2 upgrade
 
+Version 1 (2025) was generated with a site builder and committed as is. It built, but the payment
+flow could not work, the page made claims it could not back up, and the repo held a lot of builder
+output. Version 2 is a rewrite with the same brand, colors and plans.
 
+### Security
 
-### Required Environment Variables
+- **Server-side prices.** The old checkout API charged whatever Stripe Price ID the browser sent. Now
+  the browser only names a plan and billing period. The server looks up the price from environment
+  variables.
+- **No Host header trust.** Stripe return links were built from the request `Host` header, which a
+  caller can forge. They now come from the `SITE_URL` setting.
+- **Webhook signatures.** The webhook reads the raw body and checks the Stripe signature before
+  trusting anything. It fails closed if the signing secret is missing.
+- **No leaks.** API errors no longer echo internal or Stripe messages, and logs hold only event ids,
+  not customer data.
+- **Input checks.** Every API validates its input, limits body size and accepts only `POST`.
+- **Security headers.** `vercel.json` adds a Content Security Policy, `X-Frame-Options`,
+  `nosniff`, a referrer policy and a permissions policy.
+- **No placeholder trackers.** Removed Google Analytics and Mixpanel snippets that loaded with fake
+  IDs on every visit.
+- **Secrets.** Stripe keys and price IDs come from the environment. See `.env.example`. No real key
+  was ever committed.
+- **Dependencies.** `npm audit` went from 28 known vulnerabilities (2 critical, 18 high) to 0.
 
-- `VITE_STRIPE_PUBLISHABLE_KEY`: Your Stripe publishable key
-- `STRIPE_SECRET_KEY`: Your Stripe secret key (for serverless functions)
-- `STRIPE_WEBHOOK_SECRET`: Secret for verifying Stripe webhook events
-- `VITE_SITE_URL`: Production URL of your site
+### Bugs fixed
 
-## 📦 Installation
+- The checkout API imported `stripe` and `micro`, but neither was installed, so every payment
+  request failed.
+- Choosing yearly billing showed the yearly price but still charged the monthly plan.
+- After payment, Stripe sent people to `/dashboard` and `/pricing`, which did not exist.
+- The shared `Button` dropped `type` and `disabled`. The "Preview" button inside the form submitted
+  the form, and buttons could be pressed again while busy.
+- The Hero scroll helper pointed at an element id that did not exist.
+- Missing images (`writing-scene.png`, `sly-interface.png`, avatars) fell back to a third-party
+  placeholder service.
+- `robots.txt`, `sitemap.xml` and `manifest.json` sat outside `public/`, so they were never served.
+  The sitemap also listed pages that did not exist.
+- The social preview image had its headline cut off. It was regenerated.
 
+### Honest content
 
+- Removed testimonials from people who were not real users.
+- Removed "Trusted by" logos of companies such as Google, Slack and Notion, and security badges
+  (PCI, GDPR, SSL, Norton, McAfee) that the product had not earned. Unearned endorsements and badges
+  can mislead buyers and break FTC rules.
+- Replaced a fake sign-up flow that said "Account created" and "We sent a verification code" when
+  nothing was sent. The new early access form only says you are on the list after the server
+  confirms it.
+- Replaced a mock "writing analysis" that showed the same made-up percentages for every sample with
+  the real voice snapshot.
 
-## 🏗️ Building for Production
+### Upgrades
 
+- React 18 to React 19, Vite 5 to Vite 8, Tailwind CSS 3 to Tailwind CSS 4.
+- JavaScript to strict TypeScript for the site and the API.
+- Removed unused packages: MUI, Emotion, Supabase, Express, CORS, dotenv, `canvas`, React Router
+  and the Stripe browser SDK. The bundle has three runtime dependencies.
+- Removed builder output from the repo: `workspace/`, `.storage/`, `build/`, `dist/`, a template
+  config, an encrypted builder file and a second lockfile.
 
+### Accessibility and mobile
 
-This will generate a `dist` directory with the production build.
+- Skip link, one `h1`, labelled landmarks and sections, real form labels with linked error
+  messages.
+- The dialog uses native `<dialog>`, so focus stays inside, Escape closes it and focus returns.
+- The billing toggle is a real radio group. Feature lists say "Included" or "Not included" to
+  screen readers instead of relying on color.
+- Text and buttons meet WCAG AA contrast. The old yellow links on white did not.
+- Emoji icons replaced with SVG icons. Works from 320 px phones up. Respects reduced motion.
 
-## 🚀 Deployment Instructions
+### Quality
 
-### Deploying to Netlify
+- 46 tests with Vitest and Testing Library: API handlers (including real Stripe signature checks),
+  pricing, the early access dialog, the voice snapshot, validation and the 404 page.
+- ESLint with TypeScript, React Hooks and `jsx-a11y` strict rules. Prettier for formatting.
+- GitHub Actions runs lint, format check, type check and build, and tests on every push and pull
+  request.
 
-1. **Connect your repository to Netlify**
-   - Sign in to Netlify
-   - Click "New site from Git"
-   - Choose your repository
+## Screenshots
 
-2. **Configure build settings**
-   - Build command: `pnpm run build`
-   - Publish directory: `dist`
+| Pricing                                  | Early access and voice snapshot                         | Phone                                 |
+| ---------------------------------------- | ------------------------------------------------------- | ------------------------------------- |
+| ![Pricing](docs/screenshots/pricing.png) | ![Early access form](docs/screenshots/early-access.png) | ![Phone](docs/screenshots/mobile.png) |
 
-3. **Set environment variables**
-   - Go to Site settings > Build & deploy > Environment
-   - Add all variables from your `.env` file
+The pricing screenshot shows the message a visitor sees when Stripe is not set up yet.
 
-4. **Configure Netlify Functions** (for Stripe integration)
-   - Create a `netlify.toml` file in your project root:
-   ```toml
-   [build]
-     functions = "api"
+## Setup
 
-   [dev]
-     functions = "api"
-   ```
+You need Node.js 22.12 or later (Node 24 recommended).
 
-### Deploying to Vercel
+```bash
+npm ci
+cp .env.example .env.local   # fill in values for the API functions
+```
 
-1. **Connect your repository to Vercel**
-   - Sign in to Vercel
-   - Click "New Project" 
-   - Import your repository
+| Variable                                        | What it is                                                         |
+| ----------------------------------------------- | ------------------------------------------------------------------ |
+| `SITE_URL`                                      | Public address of the site. Stripe returns visitors here.          |
+| `STRIPE_SECRET_KEY`                             | Stripe secret key. Use a test mode key until launch.               |
+| `STRIPE_WEBHOOK_SECRET`                         | Signing secret for the `/api/stripe-webhook` endpoint.             |
+| `STRIPE_PRICE_CREATOR_MONTHLY` and the 3 others | Stripe Price IDs for each plan and billing period.                 |
+| `EARLY_ACCESS_WEBHOOK_URL`                      | An https endpoint you control that receives early access sign-ups. |
 
-2. **Configure build settings**
-   - Framework Preset: Vite
-   - Build Command: `pnpm run build`
-   - Output Directory: `dist`
+Without these values the site still runs. Checkout and early access show a friendly "not set up
+yet" message.
 
-3. **Set environment variables**
-   - Go to Settings > Environment Variables
-   - Add all variables from your `.env` file
+## Run
 
-4. **Deploy**
-   - Vercel will automatically detect the `vercel.json` configuration
-   - API routes in the `/api` directory will be deployed as serverless functions
+```bash
+npm run dev       # site only, http://localhost:5173
+npx vercel dev    # site and API functions together, http://localhost:3000
+```
 
-## 📊 Analytics and SEO
+## Test
 
-This project is set up with:
-- Google Analytics integration (or Plausible Analytics as a privacy-friendly alternative)
-- Optimized metadata and Open Graph tags
-- Sitemap and robots.txt for search engines
-- Web app manifest for PWA support
+```bash
+npm test              # all tests, runs once
+npm run lint          # ESLint
+npm run format:check  # Prettier
+npm run build         # type check and production build in dist/
+```
 
-## 🔒 Security Considerations
+## Deploy
 
-- Stripe keys are properly handled via environment variables
-- Payment processing happens server-side in secure functions
-- Input validation prevents common security issues
+Import the repo in Vercel. `vercel.json` sets the build, the SPA fallback, the API functions and
+the security headers. Add the environment variables above, then create a Stripe webhook that points
+at `https://<your-domain>/api/stripe-webhook` with these events: `checkout.session.completed` and
+`customer.subscription.created`, `.updated` and `.deleted`.
 
-## 📝 License
+## Project structure
 
-[MIT](LICENSE)
+```text
+api/
+  _lib/http.ts                  shared request and response helpers
+  create-checkout-session.ts    Stripe Checkout for paid plans
+  stripe-webhook.ts             signed Stripe events
+  early-access.ts               early access sign-ups
+src/
+  components/                   page sections, pricing, dialog
+  lib/                          plans, validation, voice snapshot, API client
+tests/api/                      API handler tests
+```
+
+## License
+
+MIT
